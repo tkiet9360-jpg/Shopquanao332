@@ -3,218 +3,182 @@
 <html lang="vi">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SHOPQUANAO332</title>
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f5f5f5;color:#222}
-header{background:#111;color:white;text-align:center;padding:25px}
-header h1{margin:0;font-size:28px}
-nav{background:#222;padding:15px;text-align:center}
-nav a{color:white;text-decoration:none;margin:12px}
-.container{max-width:1100px;margin:auto;padding:18px}
-.hero{background:linear-gradient(120deg,#111,#555);color:white;text-align:center;padding:55px 15px;border-radius:15px}
-.hero h2{font-size:28px}
-.products{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
-.product,.cart,.checkout{background:white;padding:14px;border-radius:12px;margin-top:15px}
-.product img{width:100%;height:190px;object-fit:cover;border-radius:8px}
-.price{color:#e53935;font-weight:bold;font-size:19px}
-button{background:#111;color:white;border:0;padding:12px 16px;border-radius:7px;cursor:pointer}
-button:hover{background:#1877f2}
-input,textarea{width:100%;padding:13px;margin:7px 0;border:1px solid #ddd;border-radius:7px;font-size:15px}
-.cart-item{border-bottom:1px solid #ddd;padding:12px 0}
-.checkout button{width:100%;background:#1877f2;margin-top:12px;font-size:16px}
-footer{background:#111;color:white;text-align:center;padding:25px;margin-top:30px}
-@media(min-width:650px){.products{grid-template-columns:repeat(4,1fr)}}
+header{background:#111;color:white;text-align:center;padding:22px 10px}
+header h1{margin:0;color:#ffcf40}
+header p{margin:8px 0 0}
+main{max-width:900px;margin:auto;padding:15px}
+h2{margin-top:25px}
+.products{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.product,.panel{background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px #ddd}
+.product img{width:100%;height:145px;object-fit:cover;border-radius:8px}
+.product h3{font-size:16px;margin:10px 0}
+.price{color:#e53935;font-weight:bold}
+button{border:0;border-radius:8px;padding:12px;background:#e53935;color:white;font-weight:bold;cursor:pointer}
+.product button{width:100%;margin-top:8px}
+input,textarea{width:100%;padding:12px;margin:7px 0;border:1px solid #ccc;border-radius:8px;font-size:16px}
+.cart-item{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
+.total{font-size:19px;font-weight:bold;margin:15px 0}
+#orderBox{display:none}
+.zalo{background:#087be0;width:100%;margin-top:10px}
+.copy{background:#16864b;width:100%;margin-top:10px}
+.note{font-size:13px;color:#666}
 </style>
 </head>
 <body>
-
 <header>
 <h1>SHOPQUANAO332</h1>
-<p>Thời trang đẹp - Giá tốt - Phong cách riêng</p>
+<p>Thời trang đẹp - Giá tốt - Giao hàng tận nơi</p>
 </header>
 
-<nav>
-<a href="#home">Trang chủ</a>
-<a href="#products">Sản phẩm</a>
-<a href="#cart">Giỏ hàng</a>
-</nav>
+<main>
+<h2>🛍️ Sản phẩm</h2>
+<div class="products" id="products"></div>
 
-<div class="container" id="home">
-
-<div class="hero">
-<h2>WELCOME TO SHOPQUANAO332</h2>
-<p>Khám phá phong cách thời trang của bạn</p>
-<button onclick="document.getElementById('products').scrollIntoView()">MUA NGAY</button>
+<h2>🛒 Giỏ hàng</h2>
+<div class="panel">
+<div id="cart">Chưa có sản phẩm</div>
+<div class="total">Tổng tiền: <span id="total">0đ</span></div>
 </div>
 
-<h2 id="products">🔥 SẢN PHẨM</h2>
-<input id="search" placeholder="Tìm kiếm sản phẩm..." oninput="render()">
-
-<div class="products" id="productList"></div>
-
-<h2 id="cart">🛒 GIỎ HÀNG</h2>
-<div class="cart">
-<div id="cartList">Chưa có sản phẩm</div>
-<h3>Tổng tiền: <span id="total">0đ</span></h3>
+<h2>📦 Thông tin đặt hàng</h2>
+<div class="panel">
+<input id="customer" placeholder="Họ và tên người nhận">
+<input id="phone" placeholder="Số điện thoại" inputmode="tel">
+<input id="address" placeholder="Địa chỉ giao hàng">
+<textarea id="note" placeholder="Ghi chú đơn hàng (nếu có)"></textarea>
+<button style="width:100%" onclick="checkout()">XÁC NHẬN ĐẶT HÀNG</button>
 </div>
 
-<h2>📦 THÔNG TIN ĐẶT HÀNG</h2>
-<div class="checkout">
-<input id="customerName" placeholder="Họ và tên khách hàng">
-<input id="customerPhone" type="tel" placeholder="Số điện thoại">
-<textarea id="customerAddress" placeholder="Địa chỉ giao hàng"></textarea>
-<textarea id="customerNote" placeholder="Ghi chú (nếu có)"></textarea>
-<button onclick="sendMessenger()">ĐẶT HÀNG QUA MESSENGER</button>
-<p style="font-size:13px;color:#666">
-Sau khi bấm, Facebook sẽ mở. Khách cần gửi nội dung đơn hàng trong Messenger.
-</p>
+<div id="orderBox" class="panel" style="margin-top:20px">
+<h2>✅ Đơn hàng của bạn</h2>
+<p class="note">Kiểm tra nội dung bên dưới, sau đó sao chép và gửi cho shop qua Zalo.</p>
+<textarea id="orderText" rows="12" readonly></textarea>
+<button class="copy" onclick="copyOrder()">📋 SAO CHÉP ĐƠN HÀNG</button>
+<button class="zalo" onclick="openZalo()">💬 MỞ ZALO SHOP</button>
 </div>
-
-</div>
-
-<footer>
-<h3>SHOPQUANAO332</h3>
-<p>Cảm ơn bạn đã mua hàng!</p>
-<p>Liên hệ qua Facebook của shop</p>
-</footer>
+</main>
 
 <script>
-const FACEBOOK="https://www.facebook.com/share/1EV7xq9qu3/?mibextid=wwXIfr";
+const zaloNumber = "0344419068";
 
-const products=[
-{id:1,name:"Áo thun basic",price:120000,image:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"},
-{id:2,name:"Áo hoodie",price:250000,image:"https://images.unsplash.com/photo-1556821840-3a63f95609a7?w=500"},
-{id:3,name:"Quần jean",price:220000,image:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=500"},
-{id:4,name:"Giày sneaker",price:450000,image:"https://images.unsplash.com/photo-1542291026-7eec264c27ff?w=500"},
-{id:5,name:"Áo sơ mi",price:180000,image:"https://images.unsplash.com/photo-1598033129183-c4f50c736f10?w=500"},
-{id:6,name:"Quần kaki",price:200000,image:"https://images.unsplash.com/photo-1473966968600-fa801b869a1a?w=500"},
-{id:7,name:"Túi thời trang",price:190000,image:"https://images.unsplash.com/photo-1548036328-c9fa89d128fa?w=500"},
-{id:8,name:"Giày thể thao",price:390000,image:"https://images.unsplash.com/photo-1460353581641-37baddab0fa2?w=500"}
+const products = [
+ {name:"Áo thun nam",price:120000,img:"https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?w=500"},
+ {name:"Áo sơ mi nam",price:180000,img:"https://images.unsplash.com/photo-1596755094514-f87e34085b2c?w=500"},
+ {name:"Áo nữ thời trang",price:150000,img:"https://images.unsplash.com/photo-1551232864-3f0890e580d9?w=500"},
+ {name:"Quần jean",price:220000,img:"https://images.unsplash.com/photo-1542272604-787c3835535d?w=500"},
+ {name:"Áo khoác",price:250000,img:"https://images.unsplash.com/photo-1551028719-00167b16eac5?w=500"},
+ {name:"Váy thời trang",price:190000,img:"https://images.unsplash.com/photo-1595777457583-95e059d581b8?w=500"}
 ];
 
-let cart=[];
+let cart = [];
 
 function money(n){
-return n.toLocaleString("vi-VN")+"đ";
+ return n.toLocaleString("vi-VN")+"đ";
 }
 
-function render(){
-const keyword=document.getElementById("search").value.toLowerCase();
-const list=products.filter(p=>p.name.toLowerCase().includes(keyword));
-
-document.getElementById("productList").innerHTML=list.map(p=>`
-<div class="product">
-<img src="${p.image}" alt="${p.name}">
-<h3>${p.name}</h3>
-<p class="price">${money(p.price)}</p>
-<button onclick="addCart(${p.id})">Thêm vào giỏ</button>
-</div>
-`).join("");
+function showProducts(){
+ document.getElementById("products").innerHTML = products.map((p,i)=>`
+ <div class="product">
+ <img src="${p.img}" alt="${p.name}">
+ <h3>${p.name}</h3>
+ <div class="price">${money(p.price)}</div>
+ <button onclick="addCart(${i})">THÊM VÀO GIỎ</button>
+ </div>
+ `).join("");
 }
 
-function addCart(id){
-let item=cart.find(p=>p.id===id);
-if(item)item.qty++;
-else cart.push({...products.find(p=>p.id===id),qty:1});
-updateCart();
+function addCart(i){
+ let item=cart.find(x=>x.id===i);
+ if(item)item.qty++;
+ else cart.push({id:i,qty:1});
+ showCart();
+ alert("Đã thêm sản phẩm vào giỏ hàng!");
 }
 
-function updateCart(){
-const box=document.getElementById("cartList");
-
-if(cart.length===0){
-box.innerHTML="Chưa có sản phẩm";
-}else{
-box.innerHTML=cart.map(p=>`
-<div class="cart-item">
-<b>${p.name}</b><br>
-${money(p.price)} × ${p.qty}
-<button onclick="changeQty(${p.id},-1)">-</button>
-<button onclick="changeQty(${p.id},1)">+</button>
-<button onclick="removeItem(${p.id})">Xóa</button>
-</div>
-`).join("");
-}
-
-document.getElementById("total").textContent=money(getTotal());
-}
-
-function getTotal(){
-return cart.reduce((sum,p)=>sum+p.price*p.qty,0);
+function showCart(){
+ let html="";
+ let total=0;
+ cart.forEach((item)=>{
+ let p=products[item.id];
+ total+=p.price*item.qty;
+ html+=`<div class="cart-item">
+ <span>${p.name}<br>${money(p.price)} x ${item.qty}</span>
+ <span>
+ <button onclick="changeQty(${item.id},-1)">−</button>
+ <button onclick="changeQty(${item.id},1)">+</button>
+ </span>
+ </div>`;
+ });
+ document.getElementById("cart").innerHTML=html||"Chưa có sản phẩm";
+ document.getElementById("total").innerText=money(total);
 }
 
 function changeQty(id,n){
-const item=cart.find(p=>p.id===id);
-if(!item)return;
-item.qty+=n;
-if(item.qty<=0)removeItem(id);
-else updateCart();
+ let item=cart.find(x=>x.id===id);
+ if(!item)return;
+ item.qty+=n;
+ if(item.qty<=0)cart=cart.filter(x=>x.id!==id);
+ showCart();
 }
 
-function removeItem(id){
-cart=cart.filter(p=>p.id!==id);
-updateCart();
+function checkout(){
+ let name=document.getElementById("customer").value.trim();
+ let phone=document.getElementById("phone").value.trim();
+ let address=document.getElementById("address").value.trim();
+ let note=document.getElementById("note").value.trim();
+
+ if(cart.length===0){alert("Mày chưa chọn sản phẩm!");return;}
+ if(!name||!phone||!address){
+ alert("Vui lòng nhập đầy đủ tên, số điện thoại và địa chỉ!");
+ return;
+ }
+
+ let total=0;
+ let lines=cart.map(item=>{
+ let p=products[item.id];
+ total+=p.price*item.qty;
+ return "- "+p.name+" x "+item.qty+" = "+money(p.price*item.qty);
+ });
+
+ let message=
+ "ĐƠN HÀNG SHOPQUANAO332\n"+
+ "----------------------\n"+
+ "Khách hàng: "+name+"\n"+
+ "Điện thoại: "+phone+"\n"+
+ "Địa chỉ: "+address+"\n\n"+
+ "SẢN PHẨM:\n"+lines.join("\n")+
+ "\n\nTỔNG TIỀN: "+money(total)+
+ "\nGhi chú: "+(note||"Không có");
+
+ document.getElementById("orderText").value=message;
+ document.getElementById("orderBox").style.display="block";
+ document.getElementById("orderBox").scrollIntoView({behavior:"smooth"});
 }
 
-function sendMessenger(){
-if(cart.length===0){
-alert("Mày chưa chọn sản phẩm!");
-return;
+async function copyOrder(){
+ let field=document.getElementById("orderText");
+ try{
+  await navigator.clipboard.writeText(field.value);
+  alert("Đã sao chép đơn hàng! Bây giờ bấm MỞ ZALO SHOP và dán nội dung vào tin nhắn.");
+ }catch(e){
+  field.focus();
+  field.select();
+  field.setSelectionRange(0,field.value.length);
+  alert("Nếu chưa sao chép được, hãy nhấn giữ nội dung để chọn Sao chép.");
+ }
 }
 
-const name=document.getElementById("customerName").value.trim();
-const phone=document.getElementById("customerPhone").value.trim();
-const address=document.getElementById("customerAddress").value.trim();
-const note=document.getElementById("customerNote").value.trim();
-
-if(!name||!phone||!address){
-alert("Vui lòng nhập đầy đủ tên, số điện thoại và địa chỉ!");
-return;
+function openZalo(){
+ window.location.href="https://zalo.me/"+zaloNumber;
 }
 
-const lines=cart.map(p=>
-`${p.name} x ${p.qty} = ${money(p.price*p.qty)}`
-).join("\n");
-
-const message=
-`ĐƠN HÀNG SHOPQUANAO332
-Họ tên: ${name}
-Số điện thoại: ${phone}
-Địa chỉ: ${address}
-
-SẢN PHẨM:
-${lines}
-
-TỔNG TIỀN: ${money(getTotal())}
-Ghi chú: ${note || "Không có"}`;
-
-try{
-if(navigator.clipboard && window.isSecureContext){
-navigator.clipboard.writeText(message);
-}else{
-const area=document.createElement("textarea");
-area.value=message;
-document.body.appendChild(area);
-area.select();
-document.execCommand("copy");
-area.remove();
-}
-}catch(e){}
-
-alert("Đã chuẩn bị nội dung đơn hàng. Nếu chưa sao chép được, hãy sao chép nội dung đơn hiển thị tiếp theo.");
-
-const result=window.prompt("Sao chép nội dung đơn hàng bên dưới để gửi cho shop:",message);
-
-if(result!==null){
-window.open(FACEBOOK,"_blank");
-}
-}
-
-render();
-updateCart();
+showProducts();
+showCart();
 </script>
-
 </body>
 </html>
