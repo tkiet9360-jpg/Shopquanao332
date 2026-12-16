@@ -1,1 +1,135 @@
 
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#100c27">
+<title>PT WEATHER 332</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100c27;color:white;font-family:Arial,sans-serif}
+header{padding:28px 18px;background:linear-gradient(135deg,#382078,#111b48);text-align:center;border-bottom:1px solid #6650aa}
+header h1{margin:0;color:#bba5ff;font-size:27px}
+header p{color:#c9c2e8;font-size:12px;letter-spacing:2px}
+main{max-width:520px;margin:auto;padding:17px}
+.panel{background:#1c1940;border:1px solid #42376f;border-radius:17px;padding:17px;margin-bottom:15px}
+h2{font-size:17px;color:#c5b5ff}
+.status{padding:13px;border-radius:12px;background:#29234f;color:#ffdb8a;font-size:13px;line-height:1.5}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.weather{background:#29234f;border:1px solid #51447e;border-radius:13px;padding:13px;text-align:center}
+.weather .emoji{font-size:30px}
+.weather label{display:block;margin-top:8px;font-size:13px}
+input[type=checkbox]{width:19px;height:19px;accent-color:#a78bfa;margin-top:10px}
+button{border:0;border-radius:12px;padding:14px;background:#8058ed;color:white;font-weight:bold;width:100%;font-size:15px;margin-top:12px}
+button.secondary{background:#35305c}
+small{color:#aaa4c8;line-height:1.5}
+footer{text-align:center;color:#827ba7;padding:20px;font-size:12px}
+</style>
+</head>
+<body>
+<header>
+<div style="font-size:42px">🌦️</div>
+<h1>PT WEATHER 332</h1>
+<p>PLAY TOGETHER WEATHER ALERT</p>
+</header>
+<main>
+<div class="panel">
+<h2>📡 TRẠNG THÁI HỆ THỐNG</h2>
+<div class="status" id="status">
+⚠️ Chưa kết nối nguồn dữ liệu thời tiết Play Together.<br>
+Ứng dụng chưa thể xác nhận thời tiết đang diễn ra.
+</div>
+</div>
+
+<div class="panel">
+<h2>🌈 CHỌN THỜI TIẾT MUỐN THEO DÕI</h2>
+<div class="grid" id="weatherList"></div>
+<button onclick="selectAll(true)">CHỌN TẤT CẢ</button>
+<button class="secondary" onclick="selectAll(false)">BỎ CHỌN TẤT CẢ</button>
+</div>
+
+<div class="panel">
+<h2>🔔 THÔNG BÁO IPHONE</h2>
+<p><small>Bật quyền thông báo để chuẩn bị nhận cảnh báo khi kết nối được nguồn dữ liệu thật.</small></p>
+<button onclick="enableNotifications()">BẬT QUYỀN THÔNG BÁO</button>
+<div id="permission" style="margin-top:12px;color:#c5b5ff;font-size:13px"></div>
+</div>
+
+<div class="panel">
+<h2>⚙️ CÀI ĐẶT</h2>
+<label><input type="checkbox" id="enabled"> Bật theo dõi thời tiết đã chọn</label>
+<button onclick="saveSettings()">LƯU CÀI ĐẶT</button>
+<div id="saved" style="margin-top:10px;color:#9fffc1;font-size:13px"></div>
+</div>
+
+<footer>PT WEATHER 332 · Phiên bản 1.0</footer>
+</main>
+<script>
+const types=[
+["☀️","Nắng"],["🌧️","Mưa"],["⛈️","Giông bão"],
+["❄️","Tuyết"],["🌈","Cầu vồng"],["🌨️","Bão tuyết"],
+["🌫️","Sương mù"],["✨","Thời tiết hiếm"]
+];
+
+const list=document.getElementById("weatherList");
+
+types.forEach((w,i)=>{
+ const item=document.createElement("div");
+ item.className="weather";
+ item.innerHTML=`<div class="emoji">${w[0]}</div>
+ <label>${w[1]}</label>
+ <input type="checkbox" data-index="${i}" checked>`;
+ list.appendChild(item);
+});
+
+function selectAll(value){
+ document.querySelectorAll("[data-index]").forEach(x=>x.checked=value);
+}
+
+function saveSettings(){
+ const chosen=[...document.querySelectorAll("[data-index]:checked")]
+ .map(x=>types[Number(x.dataset.index)][1]);
+
+ localStorage.setItem("pt_weather_types",JSON.stringify(chosen));
+ localStorage.setItem("pt_weather_enabled",
+ document.getElementById("enabled").checked);
+
+ document.getElementById("saved").textContent=
+ "Đã lưu "+chosen.length+" loại thời tiết trên thiết bị này.";
+}
+
+async function enableNotifications(){
+ const box=document.getElementById("permission");
+
+ if(!("Notification" in window)){
+  box.textContent="Trình duyệt này chưa hỗ trợ thông báo.";
+  return;
+ }
+
+ try{
+  const result=await Notification.requestPermission();
+  box.textContent=result==="granted"
+  ?"Đã cấp quyền thông báo."
+  :"Chưa được cấp quyền thông báo.";
+ }catch(e){
+  box.textContent="Không thể xin quyền. Hãy thử mở ứng dụng từ màn hình chính.";
+ }
+}
+
+(function restore(){
+ const saved=JSON.parse(
+ localStorage.getItem("pt_weather_types")||"null");
+
+ if(saved){
+  document.querySelectorAll("[data-index]").forEach(x=>{
+   x.checked=saved.includes(types[Number(x.dataset.index)][1]);
+  });
+ }
+
+ document.getElementById("enabled").checked=
+ localStorage.getItem("pt_weather_enabled")==="true";
+})();
+</script>
+</body>
+</html>
